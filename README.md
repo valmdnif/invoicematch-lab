@@ -2,6 +2,8 @@
 
 InvoiceMatch Lab adalah aplikasi latihan rekonsiliasi invoice vendor dan alokasi pembayaran untuk mahasiswa akuntansi, accounts payable, dan treasury. Aplikasi membaca dua CSV, menampilkan selisih, dan mengekspor hasil pemeriksaan. Pemrosesan berjalan di browser.
 
+[Buka demo online](https://valmdnif.github.io/invoicematch-lab/)
+
 ## Download dan jalankan
 
 1. Buka halaman rilis dan unduh ZIP aplikasi di bagian **Assets**. [Unduh InvoiceMatch Lab](https://github.com/valmdnif/invoicematch-lab/releases/latest)
@@ -59,6 +61,40 @@ Pencocokan memakai kode vendor dan nomor invoice. Spasi di awal dan akhir dibuan
 
 Contoh di aplikasi sepenuhnya fiktif. File yang dipilih diproses di browser. Rekonsiliasi membandingkan nilai yang dicatat dalam CSV. Untuk memastikan transfer benar-benar terjadi, cocokkan juga dengan mutasi bank atau bukti pembayaran. Gunakan nilai neto yang seharusnya dibayar jika transaksi punya potongan pajak atau penyesuaian.
 
+## Gunakan dari terminal atau proyek Node.js
+
+Pasang paket dari GitHub Releases di folder proyek. Versi ini memakai Node.js 22 atau lebih baru dan tidak memiliki dependensi npm tambahan.
+
+```sh
+npm install https://github.com/valmdnif/invoicematch-lab/releases/download/v1.1.0/valmdnif-invoicematch-lab-1.1.0.tgz
+```
+
+### Perintah terminal
+
+Jalankan perintah berikut dari folder yang berisi kedua CSV. Gunakan nama file yang sesuai dan pilih nama hasil yang belum dipakai.
+
+```sh
+npm exec -- invoicematch invoices.csv payments.csv --output report.csv
+```
+
+Dari ZIP kode sumber, kamu bisa menjalankan perintah yang sama lewat `node cli.js invoices.csv payments.csv --output report.csv`. Jika opsi `--output` dilewati, CSV ditulis ke standard output supaya bisa diteruskan ke proses lain.
+
+### API JavaScript
+
+```js
+const { readFileSync } = require("node:fs");
+const { reconcile, reportCsv } = require("@valmdnif/invoicematch-lab");
+
+const result = reconcile(
+  readFileSync("invoices.csv", "utf8"),
+  readFileSync("payments.csv", "utf8"),
+);
+console.log(result.rows[0]?.status);
+console.log(reportCsv(result));
+```
+
+`reconcile(invoicesCsv, paymentsCsv)` menerima dua string CSV dan menghasilkan `{ rows, exceptions }`. Nilai uang dalam hasil memakai `BigInt` agar penjumlahan rupiah tetap presisi. Gunakan `reportCsv(result)` untuk mengekspor hasil lengkap. Input dengan header, kutipan, atau nominal yang tidak valid akan menghasilkan error.
+
 ## Cara edit aplikasinya
 
 1. Buka **folder hasil ekstrak** di editor teks atau VS Code.
@@ -78,10 +114,14 @@ Untuk mencoba perubahan pertama, ubah judul di elemen `<h1>` dalam `index.html`.
 
 ### Tes aturan rekonsiliasi
 
-Buka terminal di folder aplikasi dan jalankan perintah berikut dengan Node.js 20 atau yang lebih baru. Node.js hanya diperlukan untuk menjalankan tes.
+Buka terminal di folder aplikasi dan jalankan perintah berikut dengan Node.js 22 atau yang lebih baru.
 
 ```sh
-node --test reconcile.test.js
+npm test
 ```
+
+## Kontribusi
+
+Kalau kamu punya contoh rekonsiliasi yang belum tercakup, masukan penggunaan di kelas, atau contoh proyek yang memakai paket ini, ikuti [panduan kontribusi](CONTRIBUTING.md).
 
 Proyek ini menggunakan [lisensi MIT](LICENSE).

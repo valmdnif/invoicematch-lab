@@ -1,0 +1,27 @@
+{
+  "name": "@valmdnif/invoicematch-lab",
+  "version": "1.1.0",
+  "description": "Reconcile vendor invoices and payment allocations from CSV, with an exact-IDR Node API and CLI.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "./reconcile.js",
+  "exports": "./reconcile.js",
+  "bin": {
+    "invoicematch": "./cli.js"
+  },
+  "files": ["cli.js", "reconcile.js"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/valmdnif/invoicematch-lab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/valmdnif/invoicematch-lab/issues"
+  },
+  "keywords": ["accounting", "accounts-payable", "reconciliation", "invoices", "csv", "idr"]
+}
