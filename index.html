@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Latihan rekonsiliasi invoice vendor dan alokasi pembayaran dari dua file CSV.">
+  <title>InvoiceMatch Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="reconcile.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-content">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">↔</span> InvoiceMatch Lab</span>
+      <a href="#format">Format CSV</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Rekonsiliasi invoice<br>dan pembayaran</h1>
+      <p>Cocokkan invoice vendor dengan alokasi pembayaran, lalu cek selisih dan referensi yang perlu ditelusuri.</p>
+      <button type="button" id="demo">Muat data contoh</button>
+    </section>
+
+    <section class="panel import-panel" aria-labelledby="import-title">
+      <div class="section-title">
+        <div>
+          <h2 id="import-title">Impor data</h2>
+          <p>Kedua file diproses langsung di browser kamu.</p>
+        </div>
+      </div>
+      <form id="import">
+        <div class="file-grid">
+          <div class="file-field">
+            <label for="invoice-file">Daftar invoice</label>
+            <input type="file" id="invoice-file" accept=".csv,text/csv" required>
+            <button type="button" class="text-button" id="sample-invoices">Unduh contoh invoice</button>
+          </div>
+          <div class="file-field">
+            <label for="payment-file">Alokasi pembayaran</label>
+            <input type="file" id="payment-file" accept=".csv,text/csv" required>
+            <button type="button" class="text-button" id="sample-payments">Unduh contoh pembayaran</button>
+          </div>
+        </div>
+        <button class="primary" id="run" type="submit">Jalankan rekonsiliasi</button>
+        <p id="message" role="status" hidden></p>
+      </form>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="results-title" hidden>
+      <div class="section-title result-title">
+        <div>
+          <h2 id="results-title">Hasil rekonsiliasi</h2>
+          <p id="result-source"></p>
+        </div>
+        <button type="button" id="export">Unduh hasil CSV</button>
+      </div>
+      <dl class="metrics" aria-label="Ringkasan hasil">
+        <div><dt>Baris invoice</dt><dd id="invoice-count">0</dd></div>
+        <div><dt>Cocok</dt><dd id="matched-count">0</dd></div>
+        <div><dt>Invoice perlu dicek</dt><dd id="review-count">0</dd></div>
+        <div><dt>Alokasi dikecualikan</dt><dd id="exception-count">0</dd></div>
+      </dl>
+
+      <div class="panel table-panel">
+        <div class="section-title table-title">
+          <h3>Rincian invoice</h3>
+          <div class="filter">
+            <label for="filter">Status</label>
+            <select id="filter">
+              <option value="all">Semua</option>
+              <option value="matched">Cocok</option>
+              <option value="partial">Kurang bayar</option>
+              <option value="unpaid">Belum dibayar</option>
+              <option value="overpaid">Lebih bayar</option>
+              <option value="duplicate">Invoice duplikat</option>
+              <option value="review">Perlu ditinjau</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel rincian invoice">
+          <table aria-label="Rincian invoice">
+            <thead><tr>
+              <th scope="col">Vendor</th><th scope="col">Invoice</th>
+              <th scope="col" class="amount">Tagihan</th><th scope="col" class="amount">Dibayar</th>
+              <th scope="col" class="amount">Selisih</th><th scope="col">Status</th>
+              <th scope="col">Referensi pembayaran</th>
+            </tr></thead>
+            <tbody id="invoice-rows"></tbody>
+          </table>
+        </div>
+        <p class="table-note">Selisih = tagihan dikurangi alokasi pembayaran yang cocok.</p>
+      </div>
+
+      <div class="panel table-panel" id="exceptions" hidden>
+        <div class="table-title">
+          <h3>Alokasi yang dikecualikan</h3>
+          <p>Periksa rincian ini sebelum menganggap invoice lunas.</p>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel alokasi yang dikecualikan">
+          <table aria-label="Alokasi yang dikecualikan">
+            <thead><tr>
+              <th scope="col">Referensi</th><th scope="col">Vendor</th>
+              <th scope="col">Invoice</th><th scope="col" class="amount">Alokasi</th>
+              <th scope="col">Alasan</th><th scope="col">Baris data</th>
+            </tr></thead>
+            <tbody id="exception-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <details id="format" class="panel format-panel">
+      <summary>Format dan aturan CSV</summary>
+      <div class="format-content">
+        <p><strong>Invoice</strong> <code>vendor,invoice_number,invoice_amount</code></p>
+        <p><strong>Pembayaran</strong> <code>payment_reference,vendor,invoice_number,allocated_amount</code></p>
+        <ul>
+          <li>Simpan sebagai CSV UTF-8 dengan pemisah koma atau titik koma. Tulis nominal rupiah bulat, misalnya <code>4250000</code>.</li>
+          <li>Gunakan kode vendor yang sama di kedua file. Nomor invoice dapat berulang untuk vendor berbeda.</li>
+          <li>Untuk satu transfer yang membayar beberapa invoice, tulis satu baris per invoice dengan referensi transfer yang sama. Isi nominal yang dialokasikan ke masing-masing invoice.</li>
+          <li>Nominal invoice sebaiknya mencerminkan jumlah yang seharusnya dibayar. Aplikasi menjumlahkan alokasi yang kamu masukkan dan tidak memvalidasi mutasi bank atau menghitung pajak.</li>
+        </ul>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
