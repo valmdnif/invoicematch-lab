@@ -1,13 +1,30 @@
 # InvoiceMatch Lab
 
-InvoiceMatch Lab is a browser-based practice tool for reconciling vendor invoices with payment allocations. It is designed for accounting students and anyone learning accounts payable or treasury workflows.
+InvoiceMatch Lab adalah aplikasi latihan rekonsiliasi invoice vendor dan alokasi pembayaran untuk mahasiswa akuntansi, accounts payable, dan treasury. Aplikasi membaca dua CSV, menampilkan selisih, dan mengekspor hasil pemeriksaan. Pemrosesan berjalan di browser.
 
-## Cara mencoba
+## Download dan jalankan
 
-1. Buka `index.html` di browser. Proyek ini tidak membutuhkan instalasi atau server.
-2. Klik **Muat data contoh** untuk melihat kasus pembayaran gabungan, kurang bayar, lebih bayar, invoice duplikat, dan referensi yang tidak ditemukan.
-3. Untuk memakai data sendiri, pilih dua file CSV di bagian **Impor data**. Gunakan tombol unduh contoh jika perlu templat.
-4. Klik **Jalankan rekonsiliasi**. Filter status untuk meninjau invoice, lalu unduh hasil sebagai CSV.
+1. Buka halaman rilis dan unduh ZIP aplikasi di bagian **Assets**. [Unduh InvoiceMatch Lab](https://github.com/valmdnif/invoicematch-lab/releases/latest)
+2. Ekstrak ZIP ke satu folder.
+
+   | Sistem | Cara ekstrak |
+   | --- | --- |
+   | Windows | Klik kanan ZIP dan pilih **Extract All / Ekstrak Semua**. |
+   | macOS | Klik dua kali ZIP di Finder. |
+   | Linux | Buka ZIP di pengelola arsip, lalu pilih **Extract**. |
+
+3. Buka folder hasil ekstrak, lalu klik dua kali `index.html`. Jika muncul pilihan aplikasi, pilih browser modern seperti Chrome, Edge, Firefox, atau Safari.
+
+Folder hasil ekstrak sudah lengkap untuk menjalankan aplikasi secara offline. Simpan `index.html`, `styles.css`, `app.js`, dan `reconcile.js` di folder yang sama.
+
+**English quick start.** Download the release ZIP, extract it, and open `index.html` in a modern browser. To customize the app, edit the extracted source files using the file guide below and refresh the browser.
+
+## Coba contoh atau masukkan data sendiri
+
+1. Klik **Muat data contoh** untuk melihat skenario pembayaran gabungan, pembayaran sebagian, lebih bayar, dan invoice duplikat. Ringkasan contoh menampilkan **7 baris invoice**, **2 cocok**, dan **3 alokasi dikecualikan**.
+2. Untuk data sendiri, pilih **Unduh contoh invoice** dan **Unduh contoh pembayaran**. Buka kedua file di Excel, LibreOffice Calc, atau editor teks, lalu ganti baris data dan simpan sebagai CSV UTF-8. Pertahankan header kolomnya.
+3. Pilih CSV yang sudah disiapkan di kedua kolom **Impor data**, lalu klik **Jalankan rekonsiliasi**.
+4. Gunakan filter **Status** untuk meninjau hasil, lalu pilih **Unduh hasil CSV** untuk menyimpan laporan lengkap.
 
 ### Format data
 
@@ -42,12 +59,29 @@ Pencocokan memakai kode vendor dan nomor invoice. Spasi di awal dan akhir dibuan
 
 Contoh di aplikasi sepenuhnya fiktif. File yang dipilih diproses di browser. Rekonsiliasi membandingkan nilai yang dicatat dalam CSV. Untuk memastikan transfer benar-benar terjadi, cocokkan juga dengan mutasi bank atau bukti pembayaran. Gunakan nilai neto yang seharusnya dibayar jika transaksi punya potongan pajak atau penyesuaian.
 
-## Development
+## Cara edit aplikasinya
 
-There are no package dependencies. Run the reconciliation tests with Node.js 20 or later.
+1. Buka **folder hasil ekstrak** di editor teks atau VS Code.
+2. Pilih file sesuai bagian yang ingin kamu ubah.
+
+   | Yang ingin diubah | File |
+   | --- | --- |
+   | Judul, teks instruksi, dan struktur halaman | [`index.html`](index.html) |
+   | Warna, ukuran, dan tata letak | [`styles.css`](styles.css) |
+   | Tombol, label status, tampilan tabel, dan pengunduhan | [`app.js`](app.js) |
+   | Data contoh, format CSV, dan aturan pencocokan | [`reconcile.js`](reconcile.js) |
+   | Pengujian atas aturan pencocokan | [`reconcile.test.js`](reconcile.test.js) |
+
+3. Simpan file, muat ulang `index.html` di browser, lalu klik **Muat data contoh** untuk mengecek perubahan.
+
+Untuk mencoba perubahan pertama, ubah judul di elemen `<h1>` dalam `index.html`. Kalau ingin mengganti warna utama, edit nilai `--forest` pada awal `styles.css`.
+
+### Tes aturan rekonsiliasi
+
+Buka terminal di folder aplikasi dan jalankan perintah berikut dengan Node.js 20 atau yang lebih baru. Node.js hanya diperlukan untuk menjalankan tes.
 
 ```sh
 node --test reconcile.test.js
 ```
 
-The project is available under the [MIT License](LICENSE).
+Proyek ini menggunakan [lisensi MIT](LICENSE).
